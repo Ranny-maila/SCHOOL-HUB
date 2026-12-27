@@ -1,20 +1,22 @@
 <!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172b4d"><title>SchoolHub</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"></head><body>
 <div id="authGate" class="auth-gate">
-  <section class="auth-card">
-    <div class="auth-brand"><span class="auth-mark">S</span><div><strong>SchoolHub</strong><small>National Education Platform</small></div></div>
-    <p class="auth-eyebrow">KARIBU TENA</p>
-    <h1>Ingia kwenye akaunti</h1>
-    <p class="auth-subtitle">Tumia taarifa zako za akaunti ya SchoolHub kuendelea.</p>
+  <section class="auth-shell">
+    <aside class="auth-showcase"><div class="showcase-brand"><span class="auth-mark">S</span><div><strong>SchoolHub</strong><small>EDUCATION MANAGEMENT PLATFORM</small></div></div><div class="showcase-copy"><span class="showcase-kicker">ONE PLATFORM. CONNECTED LEARNING.</span><h2>Smarter school management starts here.</h2><p>A unified digital workspace for schools, educators and administrators to manage learning with clarity and confidence.</p></div><div class="showcase-footer"><span>SECURE ACCESS</span><span>·</span><span>BUILT FOR MODERN EDUCATION</span></div><div class="showcase-orb orb-one"></div><div class="showcase-orb orb-two"></div></aside>
+    <section class="auth-card">
+    <p class="auth-eyebrow">WELCOME BACK</p>
+    <h1>Sign in to SchoolHub</h1>
+    <p class="auth-subtitle">Enter your account details to continue to your workspace.</p>
     <form id="loginForm">
-      <label for="loginEmail">Email address</label>
-      <input id="loginEmail" type="email" autocomplete="username" placeholder="name@example.com" required>
-      <label for="loginPassword">Password</label>
-      <div class="password-wrap"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Weka password yako" required><button id="toggleLoginPassword" type="button" class="password-toggle">Onyesha</button></div>
-      <button id="loginButton" class="btn auth-submit" type="submit">Ingia kwenye mfumo</button>
+      <label for="loginEmail">EMAIL ADDRESS</label>
+      <input id="loginEmail" type="email" autocomplete="username" placeholder="you@school.org" required>
+      <label for="loginPassword">PASSWORD</label>
+      <div class="password-wrap"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button id="toggleLoginPassword" type="button" class="password-toggle">Show</button></div>
+      <button id="loginButton" class="btn auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
     </form>
-    <button id="forgotPassword" class="forgot-button" type="button">Umesahau password?</button>
+    <button id="forgotPassword" class="forgot-button" type="button">Forgot password?</button>
     <p id="authMessage" class="auth-message" hidden></p>
-    <p class="auth-footnote">Akaunti hutolewa na msimamizi wa mfumo. Usimpe mtu mwingine password yako.</p>
+    <p class="auth-footnote">Protected account access. If you need help, contact your system administrator.</p>
+    </section>
   </section>
 </div>
 <div class="layout" hidden><aside id="sidebar"><div class="brand"><span class="tz">TZ</span><span class="logo">S</span><div><b>SchoolHub</b><small>National Education Platform</small></div></div><div class="account-box"><small>UMEINGIA KAMA</small><b id="accountName">Mtumiaji</b><span id="accountRole">Role</span><button id="logoutButton" type="button">Toka kwenye mfumo</button></div><nav id="nav"></nav><small class="sidefoot">Taarifa za akaunti yako · Mfumo wa SchoolHub</small></aside><main><header><button id="menu">☰</button><div><small>NATIONAL SCHOOL MANAGEMENT PLATFORM</small><h1 id="heading">Muhtasari</h1></div><span class="avatar">SH</span></header><section id="app"></section><footer>© <span id="year"></span> SchoolHub · Mfumo wa usimamizi wa elimu.</footer></main></div><div id="toast"></div><script src="supabase-config.js"></script><script type="module" src="app.js"></script></body></html>
