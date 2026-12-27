@@ -1,3 +1,4 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const $=s=>document.querySelector(s);let role="super_admin",page="Muhtasari";
 const menus={super_admin:["Muhtasari","Shule","Mikoa na Wilaya","Watumiaji","Ripoti za Taifa","Matangazo","SchoolHub AI"],regional_admin:["Muhtasari","Shule za Mkoa","Wilaya","Ripoti za Mkoa","Matangazo"],district_admin:["Muhtasari","Shule za Wilaya","Walimu na Wanafunzi","Ripoti za Wilaya","Matangazo"],school_admin:["Muhtasari","Wanafunzi","Walimu","Madarasa","Mitihani","Matangazo","Mahudhurio","Ripoti"],teacher:["Muhtasari","Madarasa Yangu","Tengeneza Mtihani","Mitihani","Matangazo","SchoolHub AI"],parent:["Muhtasari","Matokeo ya Mtoto","Mahudhurio","Mitihani ya Kupakua","Matangazo","SchoolHub AI"],student:["Muhtasari","Matokeo Yangu","Mitihani","Assignments","SchoolHub AI"]};
 const schools=[["Tanga Secondary School","Tanga","Tanga","Active"],["Mbeya High School","Mbeya","Mbeya","Active"],["Mwanza Primary School","Mwanza","Ilemela","Pending"]];
@@ -17,4 +18,92 @@ function examForm(){return `${intro("AI Exam Generator","Tengeneza rasimu ya mti
 function aiPage(){return `${intro("SchoolHub AI","AI Assistant kwa walimu, wanafunzi, wazazi na wasimamizi.")}<div class="grid"><div class="ai"><h3>✧ SchoolHub AI Assistant</h3><p>Uliza kuhusu masomo, mitihani, lesson plans au maendeleo ya mwanafunzi.</p><div class="chat" id="chat"><div class="bubble">Habari! Mimi ni SchoolHub AI. Naweza kukusaidia nini leo?</div><div class="chatline"><input id="question" placeholder="Andika swali lako..."><button class="btn" id="send">Tuma</button></div></div></div><div class="panel"><h3>Uwezo wa AI</h3><p class="muted">AI Exam Generator · AI Tutor · Lesson plans · Uchambuzi wa ufaulu.</p><p class="muted">Toleo hili lina majibu ya demo. Unganisha Edge Function na AI API kwa majibu halisi.</p></div></div>`}
 function render(){let items=menus[role];$("#nav").innerHTML=items.map(x=>`<button class="nav ${page===x?"active":""}" data-page="${x}">${x}</button>`).join("");$("#heading").textContent=page;let html=page==="Muhtasari"?dashboard():["Shule","Shule za Mkoa","Shule za Wilaya"].includes(page)?schoolPage():page==="Sajili shule"?schoolForm():page==="Tengeneza Mtihani"?examForm():page==="SchoolHub AI"?aiPage():page.includes("Matangazo")?`${intro(page,"Matangazo ya shule") }<div class="panel">${noticeList()}</div>`:page.includes("Matokeo")?`${intro(page,"Matokeo ya mwanafunzi · Sample data")}<div class="panel">${table(["Somo","Alama","Daraja"],[["Mathematics","82","A"],["English","74","B"],["Biology","79","B"]])}</div>`:`${intro(page,"Sehemu hii itaunganishwa na database na ruhusa za watumiaji.")}<div class="panel"><p class="muted">Muundo wa kipengele hiki umeandaliwa kwa hatua inayofuata ya development.</p></div>`;$("#app").innerHTML=html;document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});if($("#schoolForm"))$("#schoolForm").onsubmit=e=>{e.preventDefault();toast("Demo tu: Supabase haijaunganishwa bado.")};if($("#examForm"))$("#examForm").onsubmit=e=>{e.preventDefault();$("#draft").innerHTML=`<div class="notice"><b>Rasimu: ${$("#subject").value} · ${$("#grade").value}</b><p>Mada: ${$("#topic").value} · Maswali ${$("#count").value}. AI draft — mwalimu lazima ahakiki maswali na marking scheme.</p><ol><li>Eleza dhana kuu ya ${$("#topic").value}.</li><li>Taja vipengele vitatu vinavyohusiana na mada hii.</li><li>Toa mfano wa matumizi yake.</li></ol><span class="pill pending">Inasubiri mapitio ya mwalimu</span></div>`};if($("#send"))$("#send").onclick=send; if($("#question"))$("#question").onkeydown=e=>{if(e.key==="Enter")send()}}
 function send(){let i=$("#question"),c=$("#chat");if(!i.value.trim())return;let u=document.createElement("div");u.className="bubble user";u.textContent=i.value;c.insertBefore(u,c.querySelector(".chatline"));let a=document.createElement("div");a.className="bubble";a.textContent="Hili ni toleo la demo. Unganisha Supabase Edge Function na AI provider ili kupata majibu halisi. Usitume taarifa binafsi za mwanafunzi kwenye huduma isiyoidhinishwa.";c.insertBefore(a,c.querySelector(".chatline"));i.value=""}
-$("#role").onchange=e=>{role=e.target.value;page="Muhtasari";render()};$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");$("#year").textContent=new Date().getFullYear();render();if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+const supabase = createClient(window.SCHOOLHUB_SUPABASE_URL, window.SCHOOLHUB_SUPABASE_ANON_KEY);
+let currentSession = null;
+let currentProfile = null;
+
+function authMessage(message, isError = true) {
+  const box = $("#authMessage");
+  if (!box) return;
+  box.textContent = message;
+  box.className = isError ? "auth-message error" : "auth-message success";
+  box.hidden = false;
+}
+
+async function showAuthenticatedApp(session) {
+  currentSession = session;
+  if (!session) {
+    currentProfile = null;
+    $("#authGate").hidden = false;
+    $(".layout").hidden = true;
+    return;
+  }
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, role, school_id, region_id, district_id")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    await supabase.auth.signOut();
+    authMessage("Akaunti hii haina profile ya SchoolHub. Wasiliana na Super Admin.");
+    return;
+  }
+
+  const allowedRoles = ["super_admin", "regional_admin", "district_admin", "school_admin", "teacher", "parent", "student"];
+  if (!allowedRoles.includes(data.role)) {
+    await supabase.auth.signOut();
+    authMessage("Role ya akaunti haijatambuliwa kwenye SchoolHub.");
+    return;
+  }
+
+  currentProfile = data;
+  role = data.role;
+  $("#accountName").textContent = data.full_name || session.user.email;
+  $("#accountRole").textContent = data.role.replaceAll("_", " ");
+  $("#authGate").hidden = true;
+  $(".layout").hidden = false;
+  page = "Muhtasari";
+  render();
+}
+
+$("#loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("#loginButton");
+  button.disabled = true;
+  button.textContent = "Inaingia...";
+  $("#authMessage").hidden = true;
+  const email = $("#loginEmail").value.trim();
+  const password = $("#loginPassword").value;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) authMessage("Imeshindikana kuingia. Hakiki email na password kisha ujaribu tena.");
+  button.disabled = false;
+  button.textContent = "Ingia kwenye mfumo";
+});
+
+$("#forgotPassword").addEventListener("click", async () => {
+  const email = $("#loginEmail").value.trim();
+  if (!email) {
+    authMessage("Andika email yako kwanza, kisha bonyeza Umesahau password.");
+    return;
+  }
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin
+  });
+  if (error) authMessage("Imeshindikana kutuma kiungo cha kubadilisha password.");
+  else authMessage("Kama email imesajiliwa, utapokea kiungo cha kubadilisha password.", false);
+});
+
+$("#logoutButton").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+});
+
+$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");
+$("#year").textContent=new Date().getFullYear();
+
+supabase.auth.getSession().then(({ data }) => showAuthenticatedApp(data.session));
+supabase.auth.onAuthStateChange((_event, session) => {
+  showAuthenticatedApp(session);
+});
+
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
