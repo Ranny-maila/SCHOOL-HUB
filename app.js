@@ -1,109 +1,50 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const $=s=>document.querySelector(s);let role="super_admin",page="Muhtasari";
-const menus={super_admin:["Muhtasari","Shule","Mikoa na Wilaya","Watumiaji","Ripoti za Taifa","Matangazo","SchoolHub AI"],regional_admin:["Muhtasari","Shule za Mkoa","Wilaya","Ripoti za Mkoa","Matangazo"],district_admin:["Muhtasari","Shule za Wilaya","Walimu na Wanafunzi","Ripoti za Wilaya","Matangazo"],school_admin:["Muhtasari","Wanafunzi","Walimu","Madarasa","Mitihani","Matangazo","Mahudhurio","Ripoti"],teacher:["Muhtasari","Madarasa Yangu","Tengeneza Mtihani","Mitihani","Matangazo","SchoolHub AI"],parent:["Muhtasari","Matokeo ya Mtoto","Mahudhurio","Mitihani ya Kupakua","Matangazo","SchoolHub AI"],student:["Muhtasari","Matokeo Yangu","Mitihani","Assignments","SchoolHub AI"]};
-const schools=[["Tanga Secondary School","Tanga","Tanga","Active"],["Mbeya High School","Mbeya","Mbeya","Active"],["Mwanza Primary School","Mwanza","Ilemela","Pending"]];
-const notices=[["Ratiba ya mitihani","Ratiba ya mitihani ya mwisho wa muhula imetangazwa."],["Mkutano wa wazazi","Mkutano wa wazazi utafanyika wiki ijayo."],["Mabadiliko ya ratiba","Tafadhali zingatia ratiba mpya ya vipindi."]];
-function toast(s){$("#toast").textContent=s;$("#toast").style.display="block";setTimeout(()=>$("#toast").style.display="none",2500)}
-function table(h,rows){return `<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
-function intro(t,d,btn=""){return `<div class="intro"><div><h2>${t}</h2><p>${d}</p></div>${btn}</div>`}
-function stats(a){return `<div class="stats">${a.map(x=>`<div class="stat"><small>${x[0]}</small><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join("")}</div>`}
-function noticeList(){return notices.map(n=>`<div class="notice"><b>${n[0]}</b><p>${n[1]}</p></div>`).join("")}
-function dashboard(){if(role==="parent")return `${intro("Parent Portal","Fuatilia maendeleo ya mtoto wako.")}${stats([["Watoto","1","Akaunti iliyounganishwa"],["Mahudhurio","94%","Mwezi huu"],["Wastani wa matokeo","78%","Muhula huu"],["Mitihani mipya","3","Inapatikana"]])}<div class="grid"><div class="panel"><h3>Matokeo ya mtoto · Sample</h3>${table(["Somo","Alama","Daraja"],[["Mathematics","82/100","A"],["English","74/100","B"],["Biology","79/100","B"]])}</div><div class="panel"><h3>Matangazo ya shule</h3>${noticeList()}</div></div>`;
-if(role==="teacher")return `${intro("Teacher Workspace","Tengeneza mitihani, tathmini na matangazo.",'<button class="btn" data-page="Tengeneza Mtihani">＋ Tengeneza mtihani</button>')}${stats([["Madarasa","4","Unayofundisha"],["Mitihani","12","Iliyowekwa"],["Assignments","8","Zinazoendelea"],["Wanafunzi","146","Sample"]])}<div class="grid"><div class="panel"><h3>Shughuli za mwalimu</h3><p class="muted">Tengeneza mtihani · Ingiza matokeo · Chapisha tangazo.</p></div><div class="ai"><h3>✧ SchoolHub AI</h3><p>Tengeneza maswali na lesson plans, kisha kagua kabla ya kuchapisha.</p><button class="btn" data-page="SchoolHub AI">Fungua AI</button></div></div>`;
-if(role==="student")return `${intro("Student Portal","Jifunze na fuatilia maendeleo yako.")}${stats([["Wastani","78%","Muhula huu"],["Mahudhurio","96%","Mwezi huu"],["Assignments","2","Zinazosubiri"],["Mitihani","4","Iliyowekwa"]])}<div class="ai"><h3>✧ AI Tutor</h3><p>Uliza swali na upate maelezo hatua kwa hatua.</p><button class="btn" data-page="SchoolHub AI">Muulize AI Tutor</button></div>`;
-return `${intro("Muhtasari wa SchoolHub","National School Management Platform.",'<button class="btn" data-page="Sajili shule">＋ Sajili shule</button>')}${stats([["Shule zilizosajiliwa","2,458","Sample data"],["Wanafunzi","1.2M","Sample data"],["Walimu","68,420","Sample data"],["Mikoa","26","Tanzania"]])}<div class="grid"><div class="panel"><h3>Shule zilizosajiliwa hivi karibuni</h3>${table(["Shule","Mkoa","Wilaya","Hali"],schools.map(s=>[s[0],s[1],s[2],`<span class="pill ${s[3]==="Pending"?"pending":""}">${s[3]}</span>`]))}</div><div class="panel"><h3>Matangazo ya hivi karibuni</h3>${noticeList()}</div></div>`}
-function schoolPage(){return `${intro("Usimamizi wa shule","Usajili wa shule unasimamiwa na Super Admin Mkuu.",'<button class="btn" data-page="Sajili shule">＋ Sajili shule</button>')}<div class="panel">${table(["Jina la shule","Mkoa","Wilaya","Hali"],schools.map(s=>[...s.slice(0,3),`<span class="pill">${s[3]}</span>`]))}</div>`}
-function schoolForm(){return `${intro("Sajili shule mpya","Jaza taarifa za shule.")}<div class="panel"><form id="schoolForm" class="form"><div class="field"><label>Jina la shule</label><input required placeholder="Jina kamili"></div><div class="field"><label>Aina ya shule</label><select><option>Primary</option><option>Secondary</option><option>Combined</option></select></div><div class="field"><label>Mkoa</label><input required></div><div class="field"><label>Wilaya</label><input required></div><div class="field"><label>Email</label><input type="email"></div><div class="field"><label>Simu</label><input></div><div class="field full"><label>Anwani</label><textarea></textarea></div><div class="field full"><button class="btn">Hifadhi (demo)</button></div></form></div>`}
-function examForm(){return `${intro("AI Exam Generator","Tengeneza rasimu ya mtihani. Mwalimu lazima aikague kabla ya kuchapisha.")}<div class="panel"><form id="examForm" class="form"><div class="field"><label>Somo</label><input id="subject" required placeholder="Biology"></div><div class="field"><label>Darasa</label><select id="grade"><option>Standard VII</option><option>Form I</option><option>Form II</option><option>Form III</option><option>Form IV</option><option>Form V</option><option>Form VI</option></select></div><div class="field"><label>Mada</label><input id="topic" required placeholder="Cell structure"></div><div class="field"><label>Ugumu</label><select id="level"><option>Rahisi</option><option>Wastani</option><option>Changamoto</option></select></div><div class="field"><label>Aina ya maswali</label><select id="type"><option>Mchanganyiko</option><option>Multiple choice</option><option>Maswali mafupi</option><option>Insha</option></select></div><div class="field"><label>Idadi ya maswali</label><input id="count" type="number" min="1" max="50" value="10"></div><div class="field full"><button class="btn">Tengeneza rasimu ya mfano</button></div></form><div id="draft"></div></div>`}
-function aiPage(){return `${intro("SchoolHub AI","AI Assistant kwa walimu, wanafunzi, wazazi na wasimamizi.")}<div class="grid"><div class="ai"><h3>✧ SchoolHub AI Assistant</h3><p>Uliza kuhusu masomo, mitihani, lesson plans au maendeleo ya mwanafunzi.</p><div class="chat" id="chat"><div class="bubble">Habari! Mimi ni SchoolHub AI. Naweza kukusaidia nini leo?</div><div class="chatline"><input id="question" placeholder="Andika swali lako..."><button class="btn" id="send">Tuma</button></div></div></div><div class="panel"><h3>Uwezo wa AI</h3><p class="muted">AI Exam Generator · AI Tutor · Lesson plans · Uchambuzi wa ufaulu.</p><p class="muted">Toleo hili lina majibu ya demo. Unganisha Edge Function na AI API kwa majibu halisi.</p></div></div>`}
-function render(){let items=menus[role];$("#nav").innerHTML=items.map(x=>`<button class="nav ${page===x?"active":""}" data-page="${x}">${x}</button>`).join("");$("#heading").textContent=page;let html=page==="Muhtasari"?dashboard():["Shule","Shule za Mkoa","Shule za Wilaya"].includes(page)?schoolPage():page==="Sajili shule"?schoolForm():page==="Tengeneza Mtihani"?examForm():page==="SchoolHub AI"?aiPage():page.includes("Matangazo")?`${intro(page,"Matangazo ya shule") }<div class="panel">${noticeList()}</div>`:page.includes("Matokeo")?`${intro(page,"Matokeo ya mwanafunzi · Sample data")}<div class="panel">${table(["Somo","Alama","Daraja"],[["Mathematics","82","A"],["English","74","B"],["Biology","79","B"]])}</div>`:`${intro(page,"Sehemu hii itaunganishwa na database na ruhusa za watumiaji.")}<div class="panel"><p class="muted">Muundo wa kipengele hiki umeandaliwa kwa hatua inayofuata ya development.</p></div>`;$("#app").innerHTML=html;document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});if($("#schoolForm"))$("#schoolForm").onsubmit=e=>{e.preventDefault();toast("Demo tu: Supabase haijaunganishwa bado.")};if($("#examForm"))$("#examForm").onsubmit=e=>{e.preventDefault();$("#draft").innerHTML=`<div class="notice"><b>Rasimu: ${$("#subject").value} · ${$("#grade").value}</b><p>Mada: ${$("#topic").value} · Maswali ${$("#count").value}. AI draft — mwalimu lazima ahakiki maswali na marking scheme.</p><ol><li>Eleza dhana kuu ya ${$("#topic").value}.</li><li>Taja vipengele vitatu vinavyohusiana na mada hii.</li><li>Toa mfano wa matumizi yake.</li></ol><span class="pill pending">Inasubiri mapitio ya mwalimu</span></div>`};if($("#send"))$("#send").onclick=send; if($("#question"))$("#question").onkeydown=e=>{if(e.key==="Enter")send()}}
-function send(){let i=$("#question"),c=$("#chat");if(!i.value.trim())return;let u=document.createElement("div");u.className="bubble user";u.textContent=i.value;c.insertBefore(u,c.querySelector(".chatline"));let a=document.createElement("div");a.className="bubble";a.textContent="Hili ni toleo la demo. Unganisha Supabase Edge Function na AI provider ili kupata majibu halisi. Usitume taarifa binafsi za mwanafunzi kwenye huduma isiyoidhinishwa.";c.insertBefore(a,c.querySelector(".chatline"));i.value=""}
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 const supabase = createClient(window.SCHOOLHUB_SUPABASE_URL, window.SCHOOLHUB_SUPABASE_ANON_KEY);
-let currentSession = null;
-let currentProfile = null;
-
-function authMessage(message, isError = true) {
-  const box = $("#authMessage");
-  if (!box) return;
-  box.textContent = message;
-  box.className = isError ? "auth-message error" : "auth-message success";
-  box.hidden = false;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let profile=null,page="dashboard";
+const nav={super_admin:[["dashboard","Muhtasari"],["schools","Shule"],["users","Watumiaji"],["reports","Ripoti"]],moderator:[["dashboard","Muhtasari"],["schools","Shule"],["users","Watumiaji"],["reports","Ripoti"]],school_admin:[["dashboard","Muhtasari"],["classes","Madarasa"],["subjects","Masomo"],["students","Wanafunzi"],["users","Walimu"],["materials","Maktaba"],["exams","Mitihani"],["approvals","Idhini ya matokeo"],["reports","Ripoti"]],teacher:[["dashboard","Muhtasari"],["materials","Vifaa vya kujifunzia"],["exams","Mitihani"],["marks","Ingiza alama"],["students","Wanafunzi"],["reports","Ripoti"]]};
+function toast(t,bad=false){const x=$("#toast");x.textContent=t;x.className=bad?"toast error":"toast";x.hidden=false;setTimeout(()=>x.hidden=true,3500)}
+function authMsg(t){$("#authMessage").textContent=t;$("#authMessage").hidden=false}
+function layout(){const items=nav[profile.role]||[];$("#nav").innerHTML=items.map(([id,t])=>`<button class="nav ${page===id?"active":""}" data-page="${id}">${t}</button>`).join("");$("#accountName").textContent=profile.full_name||"Mtumiaji";$("#accountRole").textContent=profile.role.replaceAll("_"," ");$("#heading").textContent=items.find(x=>x[0]===page)?.[1]||"SchoolHub"}
+async function session(s){if(!s){profile=null;$("#authGate").hidden=false;$(".layout").hidden=true;return}const {data,error}=await supabase.from("profiles").select("id,full_name,role,school_id,is_active").eq("id",s.user.id).maybeSingle();if(error||!data||!data.is_active||!nav[data.role]){await supabase.auth.signOut();$("#authGate").hidden=false;$(".layout").hidden=true;authMsg("Akaunti haina profile hai au haina ruhusa. Wasiliana na msimamizi.");return}profile=data;$("#authGate").hidden=true;$(".layout").hidden=false;page="dashboard";await render()}
+async function getRows(t){let q=supabase.from(t).select("*").order("created_at",{ascending:false}).limit(200);if(profile.role!=="super_admin"&&profile.role!=="moderator"&&profile.school_id)q=q.eq("school_id",profile.school_id);const {data,error}=await q;if(error)throw error;return data||[]}
+const head=(t,d)=>`<div class="page-head"><div><h2>${t}</h2><p>${d}</p></div></div>`;
+const panel=(t,body)=>`<section class="panel"><h3>${t}</h3>${body}</section>`;
+const field=(label,name,type="text",required=true,opts="")=>type==="select"?`<label>${label}<select name="${name}" ${required?"required":""}>${opts}</select></label>`:`<label>${label}<input name="${name}" type="${type}" ${required?"required":""}></label>`;
+const form=(title,fields)=>`<section class="panel form-panel"><h3>${title}</h3><form id="recordForm" class="form-grid">${fields}<div class="form-actions"><button class="btn" type="submit">Hifadhi</button></div></form></section>`;
+function table(h,rs){return rs.length?`<div class="table-wrap"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rs.join("")}</tbody></table></div>`:'<div class="empty">Hakuna taarifa zilizohifadhiwa bado.</div>'}
+async function render(){
+ layout();let html="";
+ try{
+ if(page==="dashboard"){const [s,st,c,e]=await Promise.all(["schools","students","classes","exams"].map(t=>supabase.from(t).select("id",{count:"exact",head:true})));html=head("Muhtasari","Taarifa halisi za mfumo.")+`<div class="stats">${[["Shule",s.count],["Wanafunzi",st.count],["Madarasa",c.count],["Mitihani",e.count]].map(([a,b])=>`<article class="stat"><small>${a}</small><strong>${b??0}</strong></article>`).join("")}</div>`+panel("Karibu SchoolHub","<p>Chagua sehemu ya kazi kwenye menyu. Data inahifadhiwa kwenye Supabase kulingana na ruhusa za akaunti yako.</p>")}
+ else if(page==="schools"){const d=await getRows("schools");const f=profile.role==="super_admin"?form("Sajili shule",field("Jina la shule","name")+field("Aina","school_type","select",true,'<option value="primary">Msingi</option><option value="secondary">Sekondari</option><option value="combined">Mchanganyiko</option>')+field("Mkoa","region")+field("Wilaya","district")+field("Kata","ward","text",false)+field("Simu","phone","tel",false)+field("Email","email","email",false)):"";html=head("Shule","Usajili na usimamizi wa shule.")+f+panel("Orodha ya shule",table(["Jina","Aina","Mkoa","Wilaya","Hali"],d.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.school_type)}</td><td>${esc(x.region)}</td><td>${esc(x.district)}</td><td>${esc(x.status)}</td></tr>`)))}
+ else if(page==="classes"||page==="subjects"||page==="students"){
+ const t=page,d=await getRows(t), labels={classes:"Madarasa",subjects:"Masomo",students:"Wanafunzi"};
+ let f=t==="classes"?field("Jina la darasa","name")+field("Ngazi/kidato","level")+field("Mkondo","stream","text",false)+field("Mwaka","academic_year","number"):t==="subjects"?field("Jina la somo","name")+field("Code","code","text",false):field("Namba ya usajili","admission_number")+field("Jina kamili","full_name")+field("Jinsia","gender","select",false,'<option value="">Chagua</option><option value="male">Mvulana</option><option value="female">Msichana</option>')+field("Tarehe ya kuzaliwa","date_of_birth","date",false)+field("Jina la mzazi","guardian_name","text",false)+field("Simu ya mzazi","guardian_phone","tel",false);
+ const cols=t==="classes"?["Jina","Ngazi","Mkondo","Mwaka"]:t==="subjects"?["Somo","Code"]:["Namba","Jina","Jinsia"];
+ const rows=d.map(x=>t==="classes"?`<tr><td>${esc(x.name)}</td><td>${esc(x.level)}</td><td>${esc(x.stream)}</td><td>${x.academic_year}</td></tr>`:t==="subjects"?`<tr><td>${esc(x.name)}</td><td>${esc(x.code)}</td></tr>`:`<tr><td>${esc(x.admission_number)}</td><td>${esc(x.full_name)}</td><td>${esc(x.gender)}</td></tr>`);
+ html=head(labels[t],"Usimamizi wa taarifa za shule.")+form("Ongeza taarifa",f)+panel("Orodha",table(cols,rows))}
+ else if(page==="users"){const {data,error}=await supabase.from("profiles").select("full_name,role,is_active").limit(200);if(error)throw error;html=head("Watumiaji","Akaunti zilizopo na majukumu yake.")+panel("Akaunti",table(["Jina","Role","Hali"],(data||[]).map(x=>`<tr><td>${esc(x.full_name)}</td><td>${esc(x.role)}</td><td>${x.is_active?"Hai":"Imesimamishwa"}</td></tr>`)))}
+ else if(page==="materials"){const d=await getRows("learning_materials");html=head("Maktaba ya masomo","Pakia notes, vitabu na nyaraka kwa shule.")+form("Pakia nyenzo",field("Kichwa","title")+field("Maelezo","description","text",false)+'<label>Chagua faili<input type="file" name="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.png,.mp4" required></label>')+panel("Nyenzo zilizopakiwa",table(["Kichwa","Aina","Tarehe"],d.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.file_type)}</td><td>${new Date(x.created_at).toLocaleDateString("sw-TZ")}</td></tr>`)))}
+ else if(page==="exams"){const [d,cs,ss]=await Promise.all([getRows("exams"),getRows("classes"),getRows("subjects")]);html=head("Mitihani","Tengeneza na wasilisha mitihani.")+form("Mtihani mpya",field("Jina la mtihani","title")+field("Darasa","class_id","select",true,cs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(""))+field("Somo","subject_id","select",true,ss.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(""))+field("Tarehe","exam_date","date",false))+panel("Mitihani",table(["Jina","Hali","Tarehe"],d.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.status)}</td><td>${esc(x.exam_date)}</td></tr>`)))}
+ else if(page==="marks"){const [ex,st]=await Promise.all([getRows("exams"),getRows("students")]);html=head("Ingiza alama","Weka alama kwa wanafunzi.")+form("Alama za mwanafunzi",field("Mtihani","exam_id","select",true,ex.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join(""))+field("Mwanafunzi","student_id","select",true,st.map(x=>`<option value="${x.id}">${esc(x.full_name)}</option>`).join(""))+field("Alama","marks","number")+field("Jumla ya alama","max_marks","number"))}
+ else if(page==="approvals"){const d=(await getRows("exams")).filter(x=>x.status==="submitted");html=head("Idhini ya matokeo","Kagua mitihani iliyowasilishwa.")+panel("Inasubiri idhini",table(["Mtihani","Hatua"],d.map(x=>`<tr><td>${esc(x.title)}</td><td><button class="btn small" data-approve="${x.id}">Idhinisha</button></td></tr>`)))}
+ else {const [s,c,e]=await Promise.all([getRows("students"),getRows("classes"),getRows("exams")]);html=head("Ripoti","Muhtasari wa taarifa zilizohifadhiwa.")+`<div class="stats"><article class="stat"><small>Wanafunzi</small><strong>${s.length}</strong></article><article class="stat"><small>Madarasa</small><strong>${c.length}</strong></article><article class="stat"><small>Mitihani</small><strong>${e.length}</strong></article></div><button class="btn" onclick="window.print()">Chapisha / PDF</button>`}
+ $("#app").innerHTML=html;
+ }catch(e){$("#app").innerHTML=panel("Hitilafu",esc(e.message))}
 }
-
-async function showAuthenticatedApp(session) {
-  currentSession = session;
-  if (!session) {
-    currentProfile = null;
-    $("#authGate").hidden = false;
-    $(".layout").hidden = true;
-    return;
-  }
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, full_name, role, school_id, region_id, district_id")
-    .eq("id", session.user.id)
-    .maybeSingle();
-
-  if (error || !data) {
-    await supabase.auth.signOut();
-    authMessage("Akaunti hii haina profile ya SchoolHub. Wasiliana na Super Admin.");
-    return;
-  }
-
-  const allowedRoles = ["super_admin", "regional_admin", "district_admin", "school_admin", "teacher", "parent", "student"];
-  if (!allowedRoles.includes(data.role)) {
-    await supabase.auth.signOut();
-    authMessage("Role ya akaunti haijatambuliwa kwenye SchoolHub.");
-    return;
-  }
-
-  currentProfile = data;
-  role = data.role;
-  $("#accountName").textContent = data.full_name || session.user.email;
-  $("#accountRole").textContent = data.role.replaceAll("_", " ");
-  $("#authGate").hidden = true;
-  $(".layout").hidden = false;
-  page = "Muhtasari";
-  render();
-}
-
-$("#loginForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = $("#loginButton");
-  button.disabled = true;
-  button.textContent = "Inaingia...";
-  $("#authMessage").hidden = true;
-  const email = $("#loginEmail").value.trim();
-  const password = $("#loginPassword").value;
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) authMessage("Imeshindikana kuingia. Hakiki email na password kisha ujaribu tena.");
-  button.disabled = false;
-  button.textContent = "Ingia kwenye mfumo";
-});
-
-$("#forgotPassword").addEventListener("click", async () => {
-  const email = $("#loginEmail").value.trim();
-  if (!email) {
-    authMessage("Andika email yako kwanza, kisha bonyeza Umesahau password.");
-    return;
-  }
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin
-  });
-  if (error) authMessage("Imeshindikana kutuma kiungo cha kubadilisha password.");
-  else authMessage("Kama email imesajiliwa, utapokea kiungo cha kubadilisha password.", false);
-});
-
-$("#logoutButton").addEventListener("click", async () => {
-  await supabase.auth.signOut();
-});
-
-$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");
-$("#year").textContent=new Date().getFullYear();
-
-supabase.auth.getSession().then(({ data }) => showAuthenticatedApp(data.session));
-supabase.auth.onAuthStateChange((_event, session) => {
-  showAuthenticatedApp(session);
-});
-
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+async function save(e){if(e.target.id!=="recordForm")return;e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f).entries()),file=d.file;delete d.file;let t=page;
+ try{
+ if(["classes","subjects","students","learning_materials","exams"].includes(t))d.school_id=profile.school_id;
+ if(t==="exams"){d.teacher_id=profile.id;d.status="submitted"}
+ if(t==="materials"){if(!file||!profile.school_id)throw Error("Akaunti hii haijaunganishwa na shule.");const path=profile.school_id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const {error:u}=await supabase.storage.from("school-materials").upload(path,file);if(u)throw u;d.file_path=path;d.file_type=file.type||"document";d.teacher_id=profile.id;t="learning_materials"}
+ if(t==="marks")t="exam_marks";
+ const {error}=await supabase.from(t).insert(d);if(error)throw error;toast("Taarifa zimehifadhiwa.");await render()
+ }catch(x){toast(x.message||"Imeshindikana kuhifadhi.",true)}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-page]");if(b){page=b.dataset.page;await render();$("#sidebar").classList.remove("open")}const a=e.target.closest("[data-approve]");if(a){const {error}=await supabase.from("exams").update({status:"approved"}).eq("id",a.dataset.approve);if(error)toast(error.message,true);else{toast("Mtihani umeidhinishwa.");await render()}}});
+document.addEventListener("submit",save);
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("#loginButton");b.disabled=true;b.textContent="Inaingia...";const {error}=await supabase.auth.signInWithPassword({email:$("#loginEmail").value.trim(),password:$("#loginPassword").value});if(error)authMsg("Email au password si sahihi.");b.disabled=false;b.textContent="Ingia kwenye mfumo"});
+$("#forgotPassword").onclick=async()=>{const email=$("#loginEmail").value.trim();if(!email)return authMsg("Weka email kwanza.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin});authMsg(error?"Imeshindikana kutuma kiungo.":"Kama akaunti ipo, utapokea kiungo cha kubadilisha password.")};
+$("#logoutButton").onclick=()=>supabase.auth.signOut();$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");$("#year").textContent=new Date().getFullYear();$("#authGate").hidden=false;$(".layout").hidden=true;
+supabase.auth.getSession().then(({data})=>session(data.session));supabase.auth.onAuthStateChange((_e,s)=>session(s));if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
